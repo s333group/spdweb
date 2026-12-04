@@ -125,13 +125,130 @@ a {
 }
 #tagline {
   margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
   font-family: "Inter Tight", sans-serif;
   font-weight: 400;
   font-size: 13px;
   line-height: 1;
   color: rgba(255,242,223,0.6);
   white-space: nowrap;
+  text-align: left;
   text-shadow: 0 0 1px #07070A, 0 0 6px #07070A, 0 1px 2px #07070A;
+}
+#tagline:hover { color: #FFF2DF; }
+#tagline:focus { outline: none; }
+#tagline:focus-visible { outline: 1px solid rgba(255,242,223,0.55); outline-offset: 4px; }
+#panel {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  background: #07070A;
+  color: #FFF2DF;
+  transform: translate3d(100%, 0, 0);
+  transition: transform 0.85s cubic-bezier(0.22, 0.7, 0.1, 1);
+  pointer-events: none;
+  overflow: hidden;
+}
+body.at-panel #panel {
+  transform: translate3d(0, 0, 0);
+  pointer-events: auto;
+}
+#panel-field {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(168, 85, 247, 0.55) 0.6px, transparent 0.7px);
+  background-size: 12px 20px;
+  -webkit-mask-image: radial-gradient(ellipse 72% 62% at 64% 40%, #000 18%, transparent 74%);
+  mask-image: radial-gradient(ellipse 72% 62% at 64% 40%, #000 18%, transparent 74%);
+}
+#panel-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 42% 56% at 66% 40%, rgba(255, 94, 122, 0.22), transparent 70%),
+    radial-gradient(ellipse 34% 48% at 78% 46%, rgba(34, 211, 238, 0.16), transparent 72%);
+}
+#back, #panel-index {
+  position: absolute;
+  top: max(18px, env(safe-area-inset-top));
+  z-index: 2;
+  margin: 0;
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 500;
+  font-size: 13px;
+  letter-spacing: 0.09em;
+  line-height: 1;
+  color: #FFF2DF;
+}
+#back {
+  left: 10.4%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  color: rgba(255,242,223,0.6);
+}
+#back:hover { color: #FFF2DF; }
+#back:focus { outline: none; }
+#back:focus-visible { outline: 1px solid rgba(255,242,223,0.55); outline-offset: 4px; }
+#panel-index { right: 10.4%; }
+#panel-meta {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  bottom: calc(max(22px, env(safe-area-inset-bottom)) + 0.74 * clamp(64px, 15.2vw, 248px) + 14px);
+}
+#panel-line, #panel-note {
+  margin: 0;
+  white-space: nowrap;
+  text-shadow: 0 0 1px #07070A, 0 0 6px #07070A, 0 1px 2px #07070A;
+}
+#panel-line {
+  font-family: "Inter Tight", sans-serif;
+  font-weight: 400;
+  font-size: 13px;
+  line-height: 1;
+  color: rgba(255,242,223,0.6);
+}
+#panel-note {
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 500;
+  font-size: 9px;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(255,242,223,0.6);
+}
+#panel-word {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  bottom: max(22px, env(safe-area-inset-bottom));
+  margin: 0;
+  z-index: 2;
+  text-align: center;
+  font-family: "Inter Tight", sans-serif;
+  font-weight: 800;
+  font-size: clamp(64px, 15.2vw, 248px);
+  letter-spacing: -0.055em;
+  line-height: 0.74;
+  color: #FFF2DF;
+  white-space: nowrap;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  #panel { transition: none; }
 }
 #foot {
   margin: 0;
@@ -179,6 +296,16 @@ a {
     letter-spacing: 0;
     margin-left: auto;
   }
+  #panel-meta {
+    left: 12px;
+    right: 12px;
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+  #panel-note {
+    letter-spacing: 0;
+    margin-left: auto;
+  }
 }
 </style>
 </head>
@@ -191,11 +318,22 @@ a {
   <a id="en" class="tiny" href="#">EN</a>
   <button id="swap" type="button" aria-label="Swap portrait"></button>
   <div id="meta">
-    <p id="tagline">ai video and motion studio</p>
+    <button id="tagline" type="button">Buy Free Fire panels ?</button>
     <p id="foot">SP33D / Component 08 / Interactive character sphere</p>
   </div>
   <h1 id="word">SP33D.</h1>
 </div>
+<section id="panel" inert aria-hidden="true">
+  <div id="panel-field" aria-hidden="true"></div>
+  <div id="panel-glow" aria-hidden="true"></div>
+  <button id="back" type="button">back</button>
+  <p id="panel-index">02</p>
+  <div id="panel-meta">
+    <p id="panel-line">Buy Free Fire panels ?</p>
+    <p id="panel-note">W5P3D / Free Fire</p>
+  </div>
+  <h2 id="panel-word">PANELS.</h2>
+</section>
 <span id="probe">SP33D.</span>
 <p id="nowebgl" hidden>This page needs WebGL2.</p>
 <script type="importmap">
@@ -1264,6 +1402,27 @@ swapBtn.addEventListener("click", (e) => {
     pendingSwap = { x: e.clientX, y: e.clientY };
   }
   inputFlag = true;
+});
+
+const tagline = document.getElementById("tagline");
+const panel = document.getElementById("panel");
+const back = document.getElementById("back");
+function showPanel() {
+  document.body.classList.add("at-panel");
+  panel.inert = false;
+  panel.setAttribute("aria-hidden", "false");
+  back.focus();
+}
+function hidePanel() {
+  document.body.classList.remove("at-panel");
+  panel.inert = true;
+  panel.setAttribute("aria-hidden", "true");
+  tagline.focus();
+}
+tagline.addEventListener("click", showPanel);
+back.addEventListener("click", hidePanel);
+window.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && document.body.classList.contains("at-panel")) hidePanel();
 });
 
 async function main() {
