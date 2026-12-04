@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%2307070A'/%3E%3C/svg%3E">
+<title>SP33D</title>
+<style>
+@font-face {
+  font-family: "Inter Tight";
+  src: url("assets/fonts/intertight-400.woff") format("woff");
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: "Inter Tight";
+  src: url("assets/fonts/intertight-800.woff") format("woff");
+  font-weight: 800;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("assets/fonts/jbmono-500.woff") format("woff");
+  font-weight: 500;
+  font-style: normal;
+  font-display: block;
+}
+html, body {
+  margin: 0;
+  height: 100%;
+  background: #07070A;
+  color: #FFF2DF;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+}
+body {
+  font-family: "Inter Tight", sans-serif;
+}
+canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+}
+#room {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+#dots { pointer-events: none; }
+#vig {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  background: radial-gradient(ellipse 80% 70% at var(--fx, 50%) var(--fy, 42%), rgba(7,7,10,0) 32%, rgba(7,7,10,0.42) 100%);
+}
+#ui { opacity: 0; visibility: hidden; }
+body.ready #ui {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.6s linear;
+}
+@media (prefers-reduced-motion: reduce) {
+  body.ready #ui { transition: none; }
+}
+a {
+  color: #FFF2DF;
+  text-decoration: none;
+}
+.tiny {
+  position: absolute;
+  top: max(18px, env(safe-area-inset-top));
+  z-index: 8;
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 500;
+  font-size: 10px;
+  letter-spacing: 0.09em;
+  line-height: 1;
+  color: #FFF2DF;
+  text-shadow: 0 0 1px #07070A, 0 0 6px #07070A, 0 1px 2px #07070A;
+}
+#ig { left: 10.4%; }
+#en { right: 10.4%; }
+#swap {
+  position: absolute;
+  z-index: 6;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  appearance: none;
+}
+#swap:focus { outline: none; }
+#swap:focus-visible { outline: 1px solid rgba(255,242,223,0.55); outline-offset: -2px; }
+#word {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  margin: 0;
+  z-index: 7;
+  text-align: center;
+  font-family: "Inter Tight", sans-serif;
+  font-weight: 800;
+  font-size: 48px;
+  letter-spacing: -0.055em;
+  line-height: 0.74;
+  color: #FFF2DF;
+  white-space: nowrap;
+  pointer-events: none;
+}
+#meta {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  z-index: 7;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  pointer-events: none;
+}
+#tagline {
+  margin: 0;
+  font-family: "Inter Tight", sans-serif;
+  font-weight: 400;
+  font-size: 13px;
+  line-height: 1;
+  color: rgba(255,242,223,0.6);
+  white-space: nowrap;
+  text-shadow: 0 0 1px #07070A, 0 0 6px #07070A, 0 1px 2px #07070A;
+}
+#foot {
+  margin: 0;
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 500;
+  font-size: 9px;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-align: right;
+  color: rgba(255,242,223,0.6);
+  white-space: nowrap;
+  text-shadow: 0 0 1px #07070A, 0 0 6px #07070A, 0 1px 2px #07070A;
+}
+#chip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 8;
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 500;
+  font-size: 8px;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  text-transform: uppercase;
+  color: #FFF2DF;
+  background: #201F1E;
+  padding: 3px 5px 2px;
+  pointer-events: none;
+  white-space: nowrap;
+}
+#probe {
+  position: absolute;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+  pointer-events: none;
+  white-space: nowrap;
+  font-family: "Inter Tight", sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.055em;
+  line-height: 0.74;
+  font-size: 100px;
+}
+#nowebgl {
+  position: absolute;
+  left: 24px;
+  bottom: 24px;
+  z-index: 9;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+  color: #FFF2DF;
+}
+@media (max-width: 699px) {
+  #meta {
+    left: 12px;
+    right: 12px;
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+  #foot {
+    letter-spacing: 0;
+    margin-left: auto;
+  }
+}
+</style>
+</head>
+<body>
+<canvas id="ascii"></canvas>
+<svg id="room" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <path id="roomPath" fill="none" stroke="rgba(221,246,255,0.18)" stroke-width="1" stroke-linecap="square" vector-effect="non-scaling-stroke"></path>
+</svg>
+<canvas id="dots"></canvas>
+<div id="vig"></div>
+<div id="ui">
+  <a id="ig" class="tiny" href="#">@sp33d</a>
+  <a id="en" class="tiny" href="#">EN</a>
+  <button id="swap" type="button" aria-label="Swap portrait"></button>
+  <div id="meta">
+    <p id="tagline">ai video and motion studio</p>
+    <p id="foot">SP33D / Component 08 / Interactive character sphere</p>
+  </div>
+  <h1 id="word">SP33D.</h1>
+  <div id="chip">SP33D Studio</div>
+</div>
+<span id="probe">SP33D.</span>
+<p id="nowebgl" hidden>This page needs WebGL2.</p>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+  }
+}
+</script>
+<script type="module">
+import * as THREE from "three";
+
+const PATHS = [
+  [[-0.03, 0.45], [0.50, 0.27], [1.03, 0.50]],
+  [[0.97, 0.25], [0.62, 0.52], [0.06, 0.70]],
+  [[0.10, 0.88], [0.36, 0.38], [0.95, 0.31]],
+  [[1.02, 0.63], [0.47, 0.68], [0.00, 0.33]],
+];
+
+const PAL = `
+const vec3 ROSE = vec3(1.0, 94.0/255.0, 122.0/255.0);
+const vec3 CREAM = vec3(1.0, 242.0/255.0, 223.0/255.0);
+const vec3 CYAN = vec3(34.0/255.0, 211.0/255.0, 238.0/255.0);
+const vec3 AMBER = vec3(1.0, 176.0/255.0, 32.0/255.0);
+const vec3 BLUE = vec3(61.0/255.0, 90.0/255.0, 254.0/255.0);
+const vec3 GROUND = vec3(7.0/255.0, 7.0/255.0, 10.0/255.0);
+
+float palPos(float x) {
+  if (x < 0.31) return 0.0;
+  if (x < 0.50) return clamp((x - 0.31) / 0.19, 0.0, 1.0);
+  if (x < 0.69) return 1.0 + clamp((x - 0.50) / 0.19, 0.0, 1.0);
+  return 2.0;
+}
+vec3 rampAt(float p, vec3 a, vec3 b, vec3 c) {
+  float x = mod(p, 3.0);
+  if (x < 1.0) return mix(a, b, x);
+  if (x < 2.0) return mix(b, c, x - 1.0);
+  return mix(c, a, x - 2.0);
+}
+vec3 rampMix(float x, float m) {
+  float p = palPos(x);
+  return mix(rampAt(p, ROSE, CREAM, CYAN), rampAt(p, AMBER, CREAM, BLUE), m);
+}
+`;
+
+const RING_FN = `
+uniform vec4 uRings[16];
+uniform float uTime;
+uniform float uMotion;
+uniform vec4 uPhoto;
+
+void ringsAt(vec2 p, float wider, out vec2 disp, out float lift, out float crestSum) {
+  disp = vec2(0.0);
+  lift = 0.0;
+  crestSum = 0.0;
+  if (uMotion < 0.5) return;
+  float S = uPhoto.w / 1000.0;
+  float speed = 430.0 * S;
+  float distK = 340.0 * S;
+  float width = 15.0 * S * wider;
+  for (int i = 0; i < 16; i++) {
+    vec4 rg = uRings[i];
+    if (rg.z < 0.0) continue;
+    float age = uTime - rg.z;
+    if (age < 0.0 || age > 5.0) continue;
+    vec2 d = p - rg.xy;
+    float dist = length(d);
+    float x = (dist - speed * age) / width;
+    float crest = exp(-x * x);
+    float profile = crest - 0.42 * exp(-(x + 1.6) * (x + 1.6));
+    float start = smoothstep(0.0, 0.05, age);
+    float fade = start * exp(-age / 1.2) * (1.0 / (1.0 + dist / distK));
+    float amp = rg.w * S * fade * profile;
+    vec2 dir = dist > 0.001 ? d / dist : vec2(0.0);
+    disp += dir * amp;
+    lift += amp;
+    crestSum += fade * crest;
+  }
+}
+`;
+
+const NOISE_FN = `
+float hash21(vec2 p) {
+  p = fract(p * vec2(123.34, 345.45));
+  p += dot(p, p + 34.345);
+  return fract(p.x * p.y);
+}
+float vnoise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  float a = hash21(i);
+  float b = hash21(i + vec2(1.0, 0.0));
+  float c = hash21(i + vec2(0.0, 1.0));
+  float d = hash21(i + vec2(1.0, 1.0));
+  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
+float fbm(vec2 p) {
+  float v = 0.0;
+  float a = 0.5;
+  mat2 m = mat2(0.80, 0.60, -0.60, 0.80);
+  for (int i = 0; i < 5; i++) {
+    v += a * vnoise(p);
+    p = m * p * 2.02;
+    a *= 0.5;
+  }
+  return v;
+}
+float warped(vec2 css, float t) {
+  vec2 p = css / 260.0 + vec2(t * 0.03, t * 0.011);
+  float n1 = fbm(p);
+  float n2 = fbm(p + vec2(5.2, 1.3));
+  float n = fbm(p + vec2(n1, n2) * 1.05);
+  return smoothstep(0.38, 0.9, n);
+}
+`;
+
+const VERT_TRI = `
+precision highp float;
+in vec3 position;
+void main() {
+  gl_Position = vec4(position.xy, 0.0, 1.0);
+}
+`;
+
+const FRAG_FIELD = `
+precision highp float;
+uniform vec2 uCell;
+uniform vec2 uCss;
+${RING_FN}
+${NOISE_FN}
+out vec4 fragColor;
+void main() {
+  vec2 cell = gl_FragCoord.xy - 0.5;
+  vec2 css = vec2((cell.x + 0.5) * uCell.x, uCss.y - (cell.y + 0.5) * uCell.y);
+  float t = uMotion > 0.5 ? uTime : 0.0;
+  float noise = warped(css, t);
+  vec2 disp;
+  float lift;
+  float crest;
+  ringsAt(css, 2.4, disp, lift, crest);
+  fragColor = vec4(noise, clamp(crest, 0.0, 1.65) / 1.65, 0.0, 1.0);
+}
+`;
+
+const FRAG_GLYPH = `
+precision highp float;
+uniform sampler2D uData;
+uniform sampler2D uAtlas;
+uniform vec2 uCell;
+uniform vec2 uGrid;
+uniform float uDpr;
+uniform vec3 uGround;
+out vec4 fragColor;
+void main() {
+  vec2 cellPx = uCell * uDpr;
+  vec2 cell = clamp(floor(gl_FragCoord.xy / cellPx), vec2(0.0), uGrid - 1.0);
+  vec2 local = fract(gl_FragCoord.xy / cellPx);
+  vec2 data = texture(uData, (cell + 0.5) / uGrid).rg;
+  float noise = data.r;
+  float ring = data.g * 1.65;
+  float idx = floor(clamp(noise * 0.78 + ring * 0.9, 0.0, 0.999) * 10.0);
+  float glyph = idx / 9.0;
+  vec3 violet = vec3(168.0/255.0, 85.0/255.0, 247.0/255.0);
+  vec3 ink = uGround + violet * 0.2 * glyph * (0.5 + 0.5 * noise) * min(1.0 + ring, 1.65);
+  vec2 atlasUV = vec2((idx + local.x) / 10.0, 1.0 - local.y);
+  float mask = texture(uAtlas, atlasUV).r;
+  fragColor = vec4(mix(uGround, ink, mask), 1.0);
+}
+`;
+
+const VERT_QUAD = `
+precision highp float;
+in vec2 aUV;
+uniform vec4 uPhoto;
+uniform vec2 uRes;
+out vec2 vUV;
+void main() {
+  vUV = aUV;
+  vec2 css = vec2(uPhoto.x + aUV.x * uPhoto.z, uPhoto.y + aUV.y * uPhoto.w);
+  vec2 ndc = vec2(css.x / uRes.x * 2.0 - 1.0, 1.0 - css.y / uRes.y * 2.0);
+  gl_Position = vec4(ndc, 0.0, 1.0);
+}
+`;
+
+const FRAG_SIL = `
+precision highp float;
+uniform sampler2D uMaskA;
+uniform sampler2D uMaskB;
+uniform float uIntro;
+uniform float uMorph;
+${PAL}
+in vec2 vUV;
+out vec4 fragColor;
+float matteOf(sampler2D tex, vec2 uv) {
+  float L = dot(texture(tex, uv).rgb, vec3(0.2126, 0.7152, 0.0722));
+  return smoothstep(0.01, 0.045, L);
+}
+void main() {
+  float matte = mix(matteOf(uMaskA, vUV), matteOf(uMaskB, vUV), uMorph);
+  float below = smoothstep(0.185, 0.21, vUV.y);
+  float a = matte * below * uIntro;
+  fragColor = vec4(GROUND * a, a);
+}
+`;
+
+const FRAG_GLOW = `
+precision highp float;
+uniform sampler2D uToneA;
+uniform sampler2D uToneB;
+uniform sampler2D uMaskA;
+uniform sampler2D uMaskB;
+uniform vec4 uPhoto;
+uniform float uIntro;
+uniform float uMorph;
+${PAL}
+in vec2 vUV;
+out vec4 fragColor;
+
+float matteOf(sampler2D tex, vec2 uv) {
+  return smoothstep(0.01, 0.045, dot(texture(tex, uv).rgb, vec3(0.2126, 0.7152, 0.0722)));
+}
+float lumOf(sampler2D tex, vec2 uv) {
+  return dot(texture(tex, uv).rgb, vec3(0.2126, 0.7152, 0.0722));
+}
+void accum(vec2 off, float w, inout float accL, inout float accM) {
+  vec2 s = clamp(vUV + off, vec2(0.001), vec2(0.999));
+  float m = mix(matteOf(uMaskA, s), matteOf(uMaskB, s), uMorph);
+  float L = mix(lumOf(uToneA, s), lumOf(uToneB, s), uMorph);
+  accL += L * m * w;
+  accM += m * w;
+}
+void main() {
+  vec2 rad = vec2(36.0 * (uPhoto.w / 1000.0)) / max(uPhoto.zw, vec2(1.0));
+  float accL = 0.0;
+  float accM = 0.0;
+  accum(vec2(0.0, 0.0), 2.2, accL, accM);
+  accum(vec2(rad.x, 0.0), 1.0, accL, accM);
+  accum(vec2(-rad.x, 0.0), 1.0, accL, accM);
+  accum(vec2(0.0, rad.y), 1.0, accL, accM);
+  accum(vec2(0.0, -rad.y), 1.0, accL, accM);
+  accum(vec2(rad.x, rad.y) * 0.72, 1.0, accL, accM);
+  accum(vec2(-rad.x, rad.y) * 0.72, 1.0, accL, accM);
+  accum(vec2(rad.x, -rad.y) * 0.72, 1.0, accL, accM);
+  accum(vec2(-rad.x, -rad.y) * 0.72, 1.0, accL, accM);
+  float bright = accM > 0.0001 ? accL / accM : 0.0;
+  float matte = clamp(accM / 8.0, 0.0, 1.0);
+  float top = smoothstep(0.62, 0.02, vUV.y);
+  vec3 col = rampMix(vUV.x, uMorph) * (0.11 + 0.45 * bright) * matte * top * uIntro;
+  fragColor = vec4(col, 0.0);
+}
+`;
+
+const VERT_DOTS = `
+precision highp float;
+in vec2 aPos;
+in vec2 bPos;
+in float aC;
+in float bC;
+in float aKind;
+uniform vec2 uRes;
+uniform float uMorph;
+uniform float uTravel;
+uniform float uIntro;
+uniform float uCell;
+uniform float uMaxPoint;
+${PAL}
+${RING_FN}
+
+out vec3 vColor;
+out float vSide;
+out float vPS;
+
+void main() {
+  float m = uMorph;
+  vec2 pos = mix(aPos, bPos, m);
+  float c = mix(aC, bC, m);
+  float presence = 1.0;
+  if (aKind > 1.5) {
+    pos = bPos;
+    c = bC;
+    presence = m;
+  } else if (aKind > 0.5) {
+    pos = aPos;
+    c = aC;
+    presence = 1.0 - m;
+  }
+  float S = uPhoto.w / 1000.0;
+  vec2 home = pos;
+  vec2 disp;
+  float lift;
+  float crestSum;
+  ringsAt(home, 1.0, disp, lift, crestSum);
+  pos = home + disp;
+  if (aKind < 0.5) pos.y -= sin(uTravel * 3.14159265) * 18.0 * S;
+
+  float ux = clamp((home.x - uPhoto.x) / uPhoto.z, 0.0, 1.0);
+  float uy = clamp((home.y - uPhoto.y) / uPhoto.w, 0.0, 1.0);
+  float shift = clamp(crestSum, 0.0, 1.0) * 0.9;
+  float p = palPos(ux);
+  vec3 cA = rampAt(p + shift, ROSE, CREAM, CYAN);
+  vec3 cB = rampAt(p + shift, AMBER, CREAM, BLUE);
+  vec3 col = mix(cA, cB, m);
+
+  float br = mix(0.38, 1.0, smoothstep(0.1, 0.5, c));
+  br *= mix(1.0, 0.35, uy);
+  br *= smoothstep(0.0, 0.1, ux) * smoothstep(0.0, 0.1, 1.0 - ux);
+  br *= smoothstep(0.20, 0.24, uy);
+  br *= 1.0 + 0.9 * max(lift, 0.0) + 0.6 * min(lift, 0.0);
+  br *= presence * uIntro;
+
+  float side = sqrt(max(c, 0.0)) * uCell * max(0.0, 1.0 + 0.6 * lift);
+  float ps = clamp(ceil(side) + 1.0, 1.0, uMaxPoint);
+  vSide = side;
+  vPS = ps;
+  vColor = col * br;
+  gl_PointSize = ps;
+  vec2 ndc = vec2(pos.x / uRes.x * 2.0 - 1.0, 1.0 - pos.y / uRes.y * 2.0);
+  gl_Position = vec4(ndc, 0.0, 1.0);
+}
+`;
+
+const FRAG_DOTS = `
+precision highp float;
+in vec3 vColor;
+in float vSide;
+in float vPS;
+out vec4 fragColor;
+float overlap(float p, float h) {
+  float lo = max(p - 0.5, -h);
+  float hi = min(p + 0.5, h);
+  return max(0.0, hi - lo);
+}
+void main() {
+  vec2 q = (gl_PointCoord - 0.5) * vPS;
+  float h = vSide * 0.5;
+  float cov = overlap(q.x, h) * overlap(q.y, h);
+  if (cov <= 0.001) discard;
+  fragColor = vec4(vColor * cov, 0.0);
+}
+`;
+
+const reducedQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+let reduced = reducedQuery.matches;
+
+const rings = Array.from({ length: 16 }, () => new THREE.Vector4(0, 0, -1, 0));
+let ringCursor = 0;
+
+const asciiCanvas = document.getElementById("ascii");
+const dotsCanvas = document.getElementById("dots");
+const svg = document.getElementById("room");
+const roomPath = document.getElementById("roomPath");
+const vig = document.getElementById("vig");
+const word = document.getElementById("word");
+const meta = document.getElementById("meta");
+const chip = document.getElementById("chip");
+const swapBtn = document.getElementById("swap");
+const probe = document.getElementById("probe");
+
+let photo = { left: 0, top: 0, width: 1, height: 1, phone: false, W: 1, H: 1 };
+let wordPerPx = 3.4;
+let maxPoint = 64;
+
+let asciiRenderer;
+let dotsRenderer;
+let camera;
+let fieldMat;
+let glyphMat;
+let silMat;
+let glowMat;
+let dotMat;
+let fieldMesh;
+let glyphMesh;
+let silMesh;
+let glowMesh;
+let dotPoints;
+let fieldScene;
+let glyphScene;
+let dotScene;
+let dataRT;
+let atlasTex;
+let toneTexA;
+let toneTexB;
+let maskTexA;
+let maskTexB;
+let imgA;
+let imgB;
+let builtKey = "";
+let cols = 1;
+let rows = 1;
+
+let t0 = 0;
+let clockReady = false;
+let introArmed = true;
+let lastInput = 0;
+let inputFlag = false;
+let morphFrom = 0;
+let morphTo = 0;
+let morphStart = -100;
+let pendingSwap = null;
+
+let pointer = null;
+let touchId = null;
+let samplePrev = null;
+let lastEmit = -10;
+
+const ghost = {
+  active: false,
+  phase: "glide",
+  path: 0,
+  t0: 0,
+  fromX: 0,
+  fromY: 0,
+  x: 0,
+  y: 0,
+  firstGlide: true,
+};
+let rotX = 0;
+let rotY = 0;
+
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function smoother(e0, e1, x) {
+  const t = clamp((x - e0) / (e1 - e0), 0, 1);
+  return t * t * (3 - 2 * t);
+}
+function loadImage(src) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error(src));
+    img.src = src;
+  });
+}
+function pixelsOf(img) {
+  const canvas = document.createElement("canvas");
+  canvas.width = img.naturalWidth;
+  canvas.height = img.naturalHeight;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  ctx.drawImage(img, 0, 0);
+  const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  return { canvas, data: image.data, w: canvas.width, h: canvas.height };
+}
+function lumAt(img, u, v) {
+  const x = clamp(u * img.w, 0, img.w - 1) | 0;
+  const y = clamp(v * img.h, 0, img.h - 1) | 0;
+  const i = (y * img.w + x) * 4;
+  const d = img.data;
+  return (0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]) / 255;
+}
+function makeTex(canvas) {
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.flipY = false;
+  tex.colorSpace = THREE.LinearSRGBColorSpace;
+  tex.generateMipmaps = false;
+  tex.minFilter = THREE.LinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.wrapS = THREE.ClampToEdgeWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.needsUpdate = true;
+  return tex;
+}
+function raw(vertex, fragment, uniforms, extra) {
+  return new THREE.RawShaderMaterial(Object.assign({
+    glslVersion: THREE.GLSL3,
+    vertexShader: vertex,
+    fragmentShader: fragment,
+    uniforms,
+    depthTest: false,
+    depthWrite: false,
+    toneMapped: false,
+  }, extra));
+}
+function addBlend() {
+  return {
+    transparent: true,
+    blending: THREE.CustomBlending,
+    blendEquation: THREE.AddEquation,
+    blendSrc: THREE.OneFactor,
+    blendDst: THREE.OneFactor,
+    blendSrcAlpha: THREE.ZeroFactor,
+    blendDstAlpha: THREE.OneFactor,
+  };
+}
+function overBlend() {
+  return {
+    transparent: true,
+    blending: THREE.CustomBlending,
+    blendEquation: THREE.AddEquation,
+    blendSrc: THREE.OneFactor,
+    blendDst: THREE.OneMinusSrcAlphaFactor,
+    blendSrcAlpha: THREE.OneFactor,
+    blendDstAlpha: THREE.OneMinusSrcAlphaFactor,
+  };
+}
+function place(mesh, scene, order) {
+  mesh.frustumCulled = false;
+  mesh.renderOrder = order;
+  scene.add(mesh);
+  return mesh;
+}
+function emit(x, y, time, push) {
+  if (reduced) return;
+  const v = rings[ringCursor];
+  v.set(x, y, time, push);
+  ringCursor = (ringCursor + 1) % 16;
+  lastEmit = time;
+}
+function clearRings() {
+  for (const r of rings) r.z = -1;
+  ringCursor = 0;
+}
+function resetSampler() { samplePrev = null; }
+function faceCenter() {
+  return {
+    x: photo.left + photo.width * 0.5,
+    y: photo.top + photo.height * 0.42,
+  };
+}
+function photoCss(nx, ny) {
+  return [photo.left + nx * photo.width, photo.top + ny * photo.height];
+}
+function bezier(a, b, c, t) {
+  const u = 1 - t;
+  return [
+    u * u * a[0] + 2 * u * t * b[0] + t * t * c[0],
+    u * u * a[1] + 2 * u * t * b[1] + t * t * c[1],
+  ];
+}
+function ease(u) {
+  return 0.5 - 0.5 * Math.cos(Math.PI * clamp(u, 0, 1));
+}
+function layoutPhoto() {
+  const W = window.innerWidth;
+  const H = window.innerHeight;
+  const phone = W < 700;
+  let left, top, width, height;
+  if (!phone) {
+    height = H;
+    width = 0.75 * height;
+    top = -0.025 * H;
+    const cx = Math.min(0.575 * W, W - 0.42 * width);
+    left = cx - width * 0.5;
+  } else {
+    width = Math.min(1.28 * W, ((H - 130) / 1.1) * 0.75);
+    height = width / 0.75;
+    left = (W - width) * 0.5;
+    top = 52;
+  }
+  photo = { left, top, width, height, phone, W, H };
+  const face = faceCenter();
+  vig.style.setProperty("--fx", (face.x / W) * 100 + "%");
+  vig.style.setProperty("--fy", (face.y / H) * 100 + "%");
+  swapBtn.style.left = (left + 0.18 * width) + "px";
+  swapBtn.style.top = (top + 0.02 * height) + "px";
+  swapBtn.style.width = (0.64 * width) + "px";
+  swapBtn.style.height = (0.78 * height) + "px";
+  const gap = Math.max(10, 0.016 * H);
+  const chin = top + 0.665 * height;
+  const pad = phone ? 70 : 22;
+  const band = H - gap - chin - pad;
+  const fitted = Math.min((0.94 * W) / wordPerPx, band / 0.74);
+  const fontSize = Math.max(48, fitted);
+  const line = fontSize * 0.74;
+  word.style.fontSize = fontSize + "px";
+  word.style.top = (H - pad - line) + "px";
+  meta.style.top = "auto";
+  meta.style.bottom = (pad + line + 10) + "px";
+  svg.setAttribute("width", String(W));
+  svg.setAttribute("height", String(H));
+  svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+  svg.setAttribute("preserveAspectRatio", "none");
+}
+function collect(tone, mask, cell, dpr) {
+  const rows = new Map();
+  const xDev0 = photo.left * dpr;
+  const yDev0 = photo.top * dpr;
+  const xDev1 = (photo.left + photo.width) * dpr;
+  const yDev1 = (photo.top + photo.height) * dpr;
+  const originX = Math.floor(xDev0 / cell) * cell;
+  const originY = Math.floor(yDev0 / cell) * cell;
+  for (let y = originY + cell * 0.5; y < yDev1; y += cell) {
+    if (y < yDev0) continue;
+    const v = (y - yDev0) / (photo.height * dpr);
+    if (v < 0.2 || v > 1) continue;
+    const cssY = y / dpr;
+    const yIndex = Math.round((y - originY) / cell);
+    for (let x = originX + cell * 0.5; x < xDev1; x += cell) {
+      if (x < xDev0) continue;
+      const u = (x - xDev0) / (photo.width * dpr);
+      if (u < 0 || u > 1) continue;
+      const matte = smoother(0.01, 0.045, lumAt(mask, u, v));
+      if (matte <= 0.5) continue;
+      const L = lumAt(tone, u, v);
+      const t = clamp((L - 0.08) / 0.68, 0, 1);
+      const c = Math.max(0.1, 0.76 * Math.pow(t, 1.1)) * matte;
+      let row = rows.get(yIndex);
+      if (!row) {
+        row = { y: cssY, d: [] };
+        rows.set(yIndex, row);
+      }
+      row.d.push(x / dpr, c);
+    }
+  }
+  return rows;
+}
+function buildDots(cell, dpr) {
+  const rowsA = collect(imgA.tone, imgA.mask, cell, dpr);
+  const rowsB = collect(imgB.tone, imgB.mask, cell, dpr);
+  const keys = new Set(rowsA.keys());
+  for (const k of rowsB.keys()) keys.add(k);
+  let count = 0;
+  for (const k of keys) {
+    const na = rowsA.get(k) ? rowsA.get(k).d.length / 2 : 0;
+    const nb = rowsB.get(k) ? rowsB.get(k).d.length / 2 : 0;
+    count += Math.max(na, nb);
+  }
+  const posA = new Float32Array(count * 2);
+  const posB = new Float32Array(count * 2);
+  const cA = new Float32Array(count);
+  const cB = new Float32Array(count);
+  const kind = new Float32Array(count);
+  let n = 0;
+  const ordered = Array.from(keys).sort((a, b) => a - b);
+  for (const k of ordered) {
+    const A = rowsA.get(k);
+    const B = rowsB.get(k);
+    const ad = A ? A.d : [];
+    const bd = B ? B.d : [];
+    const y = A ? A.y : B.y;
+    const na = ad.length / 2;
+    const nb = bd.length / 2;
+    const m = Math.min(na, nb);
+    for (let i = 0; i < m; i++) {
+      const o = n * 2;
+      posA[o] = ad[i * 2];
+      posA[o + 1] = y;
+      posB[o] = bd[i * 2];
+      posB[o + 1] = y;
+      cA[n] = ad[i * 2 + 1];
+      cB[n] = bd[i * 2 + 1];
+      kind[n] = 0;
+      n++;
+    }
+    for (let i = m; i < na; i++) {
+      const o = n * 2;
+      posA[o] = ad[i * 2];
+      posA[o + 1] = y;
+      posB[o] = ad[i * 2];
+      posB[o + 1] = y;
+      cA[n] = ad[i * 2 + 1];
+      cB[n] = ad[i * 2 + 1];
+      kind[n] = 1;
+      n++;
+    }
+    for (let i = m; i < nb; i++) {
+      const o = n * 2;
+      posA[o] = bd[i * 2];
+      posB[o] = bd[i * 2];
+      posA[o + 1] = y;
+      posB[o + 1] = y;
+      cA[n] = bd[i * 2 + 1];
+      cB[n] = bd[i * 2 + 1];
+      kind[n] = 2;
+      n++;
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  const position = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) {
+    position[i * 3] = posA[i * 2];
+    position[i * 3 + 1] = posA[i * 2 + 1];
+  }
+  geo.setAttribute("position", new THREE.BufferAttribute(position, 3));
+  geo.setAttribute("aPos", new THREE.BufferAttribute(posA, 2));
+  geo.setAttribute("bPos", new THREE.BufferAttribute(posB, 2));
+  geo.setAttribute("aC", new THREE.BufferAttribute(cA, 1));
+  geo.setAttribute("bC", new THREE.BufferAttribute(cB, 1));
+  geo.setAttribute("aKind", new THREE.BufferAttribute(kind, 1));
+  if (dotPoints) {
+    dotScene.remove(dotPoints);
+    dotPoints.geometry.dispose();
+  }
+  dotPoints = place(new THREE.Points(geo, dotMat), dotScene, 2);
+  return count;
+}
+function chooseAndBuild() {
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const cap = photo.phone ? 100000 : 280000;
+  let cell = 3;
+  const area = photo.width * dpr * photo.height * dpr * 0.8;
+  while ((area / (cell * cell)) * 0.72 > cap && cell < 20) cell++;
+  let count = buildDots(cell, dpr);
+  while (count > cap && cell < 24) {
+    cell++;
+    count = buildDots(cell, dpr);
+  }
+  dotMat.uniforms.uCell.value = cell;
+}
+function buildAtlas() {
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const cw = Math.max(4, Math.round((photo.phone ? 10 : 12) * dpr));
+  const ch = Math.max(8, Math.round((photo.phone ? 17 : 20) * dpr));
+  const canvas = document.createElement("canvas");
+  canvas.width = cw * 10;
+  canvas.height = ch;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#000";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = "#fff";
+  ctx.font = "500 " + Math.floor(ch * 0.62) + "px 'JetBrains Mono'";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  const glyphs = " .:-=+*#%@";
+  for (let i = 0; i < 10; i++) {
+    ctx.fillText(glyphs[i], (i + 0.5) * cw, ch * 0.52);
+  }
+  if (atlasTex) atlasTex.dispose();
+  atlasTex = makeTex(canvas);
+  atlasTex.minFilter = THREE.LinearFilter;
+  atlasTex.magFilter = THREE.LinearFilter;
+  glyphMat.uniforms.uAtlas.value = atlasTex;
+}
+function syncRenderSize() {
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  for (const r of [asciiRenderer, dotsRenderer]) {
+    r.setPixelRatio(dpr);
+    r.setSize(photo.W, photo.H, true);
+  }
+  const cell = photo.phone ? [10, 17] : [12, 20];
+  cols = Math.max(1, Math.ceil(photo.W / cell[0]));
+  rows = Math.max(1, Math.ceil(photo.H / cell[1]));
+  if (!dataRT) {
+    dataRT = new THREE.WebGLRenderTarget(cols, rows, {
+      minFilter: THREE.NearestFilter,
+      magFilter: THREE.NearestFilter,
+      depthBuffer: false,
+      stencilBuffer: false,
+      generateMipmaps: false,
+    });
+    dataRT.texture.colorSpace = THREE.LinearSRGBColorSpace;
+  } else {
+    dataRT.setSize(cols, rows);
+  }
+  glyphMat.uniforms.uData.value = dataRT.texture;
+  const css = [photo.W, photo.H];
+  fieldMat.uniforms.uCell.value.set(cell[0], cell[1]);
+  fieldMat.uniforms.uCss.value.set(css[0], css[1]);
+  glyphMat.uniforms.uCell.value.set(cell[0], cell[1]);
+  glyphMat.uniforms.uGrid.value.set(cols, rows);
+  glyphMat.uniforms.uDpr.value = dpr;
+  const buf = asciiRenderer.getDrawingBufferSize(new THREE.Vector2());
+  glyphMat.uniforms.uDpr.value = buf.x / Math.max(1, photo.W);
+}
+function sizeKey() {
+  return window.innerWidth + "x" + window.innerHeight + "x" + Math.min(2, window.devicePixelRatio || 1);
+}
+function applyPhotoUniforms() {
+  const p = new THREE.Vector4(photo.left, photo.top, photo.width, photo.height);
+  const res = new THREE.Vector2(photo.W, photo.H);
+  for (const mat of [fieldMat, silMat, glowMat, dotMat]) {
+    if (mat.uniforms.uPhoto) mat.uniforms.uPhoto.value.copy(p);
+    if (mat.uniforms.uRes) mat.uniforms.uRes.value.copy(res);
+  }
+  silMat.uniforms.uMaskA.value = maskTexA;
+  silMat.uniforms.uMaskB.value = maskTexB;
+  glowMat.uniforms.uToneA.value = toneTexA;
+  glowMat.uniforms.uToneB.value = toneTexB;
+  glowMat.uniforms.uMaskA.value = maskTexA;
+  glowMat.uniforms.uMaskB.value = maskTexB;
+}
+function rebuild() {
+  layoutPhoto();
+  syncRenderSize();
+  buildAtlas();
+  chooseAndBuild();
+  applyPhotoUniforms();
+  clearRings();
+  resetSampler();
+  builtKey = sizeKey();
+}
+function morphAt(time) {
+  if (morphStart < -10) return { value: 0, travel: 0 };
+  const delay = reduced ? 0 : 0.08;
+  const dur = reduced ? 0.6 : 1.2;
+  const elapsed = time - morphStart - delay;
+  if (elapsed <= 0) return { value: morphFrom, travel: 0 };
+  const u = Math.min(1, elapsed / dur);
+  const e = ease(u);
+  return {
+    value: morphFrom + (morphTo - morphFrom) * e,
+    travel: reduced ? 0 : Math.sin(Math.PI * u) * (u < 1 ? 1 : 0),
+  };
+}
+function startGhost(time) {
+  const f = faceCenter();
+  ghost.active = true;
+  ghost.phase = "glide";
+  ghost.t0 = time;
+  ghost.fromX = f.x;
+  ghost.fromY = f.y;
+  ghost.x = f.x;
+  ghost.y = f.y;
+  ghost.firstGlide = true;
+  resetSampler();
+}
+function stepGhost(time) {
+  if (!ghost.active) return;
+  for (let n = 0; n < 8; n++) {
+    const dur = ghost.phase === "glide" ? (ghost.firstGlide ? 0.7 : 1.9) : 1.15;
+    const u = (time - ghost.t0) / dur;
+    if (u < 1) {
+      const e = ease(Math.max(0, u));
+      if (ghost.phase === "glide") {
+        const s = photoCss(PATHS[ghost.path][0][0], PATHS[ghost.path][0][1]);
+        ghost.x = ghost.fromX + (s[0] - ghost.fromX) * e;
+        ghost.y = ghost.fromY + (s[1] - ghost.fromY) * e;
+      } else {
+        const pth = PATHS[ghost.path];
+        const q = bezier(pth[0], pth[1], pth[2], e);
+        const s = photoCss(q[0], q[1]);
+        ghost.x = s[0];
+        ghost.y = s[1];
+      }
+      return;
+    }
+    if (ghost.phase === "glide") {
+      const s = photoCss(PATHS[ghost.path][0][0], PATHS[ghost.path][0][1]);
+      ghost.x = s[0];
+      ghost.y = s[1];
+      ghost.phase = "sweep";
+      ghost.t0 += dur;
+      ghost.firstGlide = false;
+    } else {
+      const pth = PATHS[ghost.path];
+      const s = photoCss(pth[2][0], pth[2][1]);
+      ghost.x = s[0];
+      ghost.y = s[1];
+      ghost.path = (ghost.path + 1) % PATHS.length;
+      ghost.phase = "glide";
+      ghost.fromX = ghost.x;
+      ghost.fromY = ghost.y;
+      ghost.t0 += dur;
+      ghost.firstGlide = false;
+    }
+  }
+}
+function considerEmit(x, y, time) {
+  if (reduced) return;
+  if (!samplePrev) {
+    samplePrev = { x, y, time };
+    return;
+  }
+  const dt = time - samplePrev.time;
+  if (dt <= 0.0001 || dt > 0.12) {
+    samplePrev = { x, y, time };
+    return;
+  }
+  const dist = Math.hypot(x - samplePrev.x, y - samplePrev.y);
+  const speed = dist / dt;
+  if (speed > 80 && time - lastEmit >= 0.18) {
+    emit(x, y, time, 6 + Math.min(speed, 1600) * 0.005);
+  }
+  samplePrev = { x, y, time };
+}
+function projectRoom(px, py, dt) {
+  const W = photo.W;
+  const H = photo.H;
+  const phone = photo.phone;
+  let x0, x1, y0, y1, eyeX, eyeY, focal, back;
+  const pcx = photo.left + photo.width * 0.5;
+  if (!phone) {
+    x0 = 0.17 * W;
+    x1 = 0.985 * W;
+    y0 = 0.285 * H;
+    y1 = 1.3 * H;
+    eyeX = pcx;
+    eyeY = 0.79 * H;
+    focal = 1.35 * H;
+    back = 0.66;
+  } else {
+    x0 = 0.045 * W;
+    x1 = 0.955 * W;
+    y0 = 0.03 * photo.height;
+    y1 = 1.3 * H;
+    eyeX = pcx;
+    eyeY = 0.9 * H;
+    focal = H;
+    back = 0.72;
+  }
+  let targetX = 0;
+  let targetY = 0;
+  if (!reduced && px != null) {
+    targetX = -clamp(2 * py / H - 1, -1, 1) * 0.15;
+    targetY = clamp((px - eyeX) / (0.5 * W), -1, 1) * 0.3;
+  }
+  if (reduced) {
+    rotX = 0;
+    rotY = 0;
+  } else {
+    const k = 1 - Math.exp(-2.6 * Math.max(0, dt));
+    rotX += (targetX - rotX) * k;
+    rotY += (targetY - rotY) * k;
+  }
+  const depth = focal * (1 / back - 1);
+  const raw = [
+    [x0, y0, 0], [x1, y0, 0], [x1, y1, 0], [x0, y1, 0],
+    [x0, y0, depth], [x1, y0, depth], [x1, y1, depth], [x0, y1, depth],
+  ];
+  const center = [0, 0, 0];
+  for (const p of raw) {
+    center[0] += p[0];
+    center[1] += p[1];
+    center[2] += p[2];
+  }
+  center[0] /= 8;
+  center[1] /= 8;
+  center[2] /= 8;
+  const cx = Math.cos(rotX);
+  const sx = Math.sin(rotX);
+  const cy = Math.cos(rotY);
+  const sy = Math.sin(rotY);
+  const pts = raw.map((p) => {
+    let x = p[0] - center[0];
+    let y = p[1] - center[1];
+    let z = p[2] - center[2];
+    const y1p = y * cx - z * sx;
+    const z1p = z * cx + y * sx;
+    const x2 = x * cy + z1p * sy;
+    const z2 = z1p * cy - x * sy;
+    x = x2 + center[0];
+    y = y1p + center[1];
+    z = Math.max(-focal * 0.65, z2 + center[2]);
+    const k = focal / (focal + z);
+    return [eyeX + (x - eyeX) * k, eyeY + (y - eyeY) * k];
+  });
+  const edges = [[0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7], [7, 4], [0, 4], [1, 5], [2, 6], [3, 7]];
+  let d = "";
+  for (const [a, b] of edges) {
+    d += "M" + pts[a][0].toFixed(2) + " " + pts[a][1].toFixed(2) + "L" + pts[b][0].toFixed(2) + " " + pts[b][1].toFixed(2);
+  }
+  roomPath.setAttribute("d", d);
+  const chipX = Math.max(8, Math.min(W - 8, pts[0][0] + 8));
+  const chipY = Math.max(8, Math.min(H - 8, pts[0][1] + 8));
+  chip.style.transform = "translate(" + chipX.toFixed(2) + "px," + chipY.toFixed(2) + "px)";
+}
+function frame(stamp) {
+  if (!clockReady) {
+    clockReady = true;
+    t0 = stamp;
+  }
+  const time = (stamp - t0) / 1000;
+  const dt = frame.prev == null ? 1 / 60 : Math.max(0, time - frame.prev);
+  frame.prev = time;
+
+  if (builtKey && sizeKey() !== builtKey) rebuild();
+
+  if (inputFlag) {
+    lastInput = time;
+    if (ghost.active) resetSampler();
+    ghost.active = false;
+    inputFlag = false;
+  }
+  if (pendingSwap) {
+    emit(pendingSwap.x, pendingSwap.y, time, 36);
+    const shown = morphAt(time).value;
+    morphFrom = shown;
+    morphTo = shown >= 0.5 ? 0 : 1;
+    morphStart = time;
+    pendingSwap = null;
+  }
+  if (introArmed) {
+    const f = faceCenter();
+    emit(f.x, f.y, time, 26);
+    introArmed = false;
+  }
+  if (reduced) {
+    for (const r of rings) r.z = -1;
+    ghost.active = false;
+  }
+
+  if (!reduced && !ghost.active && time > 1.9 && time > lastInput + 2.5) startGhost(time);
+  if (ghost.active) stepGhost(time);
+
+  let active = null;
+  if (!reduced && ghost.active) active = { x: ghost.x, y: ghost.y };
+  else if (pointer) active = pointer;
+  if (active) considerEmit(active.x, active.y, time);
+
+  const morph = morphAt(time);
+  const intro = ease(clamp(time / 0.6, 0, 1));
+  const motion = reduced ? 0 : 1;
+  const rect = [photo.left, photo.top, photo.width, photo.height];
+
+  dotMat.uniforms.uTime.value = time;
+  dotMat.uniforms.uMotion.value = motion;
+  dotMat.uniforms.uMorph.value = morph.value;
+  dotMat.uniforms.uTravel.value = morph.travel;
+  dotMat.uniforms.uIntro.value = intro;
+  dotMat.uniforms.uPhoto.value.set(rect[0], rect[1], rect[2], rect[3]);
+  dotMat.uniforms.uRes.value.set(photo.W, photo.H);
+  fieldMat.uniforms.uTime.value = time;
+  fieldMat.uniforms.uMotion.value = motion;
+  fieldMat.uniforms.uPhoto.value.set(rect[0], rect[1], rect[2], rect[3]);
+  silMat.uniforms.uIntro.value = intro;
+  silMat.uniforms.uMorph.value = morph.value;
+  silMat.uniforms.uPhoto.value.set(rect[0], rect[1], rect[2], rect[3]);
+  silMat.uniforms.uRes.value.set(photo.W, photo.H);
+  glowMat.uniforms.uIntro.value = intro;
+  glowMat.uniforms.uMorph.value = morph.value;
+  glowMat.uniforms.uPhoto.value.set(rect[0], rect[1], rect[2], rect[3]);
+  glowMat.uniforms.uRes.value.set(photo.W, photo.H);
+
+  asciiRenderer.setRenderTarget(dataRT);
+  asciiRenderer.setClearColor(0x000000, 1);
+  asciiRenderer.clear();
+  asciiRenderer.render(fieldScene, camera);
+  asciiRenderer.setRenderTarget(null);
+  asciiRenderer.setClearColor(0x07070a, 1);
+  asciiRenderer.clear();
+  asciiRenderer.render(glyphScene, camera);
+
+  dotsRenderer.setClearColor(0x000000, 0);
+  dotsRenderer.clear();
+  dotsRenderer.render(dotScene, camera);
+
+  projectRoom(active ? active.x : null, active ? active.y : null, dt);
+  requestAnimationFrame(frame);
+}
+
+function bootRenderers() {
+  asciiRenderer = new THREE.WebGLRenderer({
+    canvas: asciiCanvas,
+    antialias: false,
+    alpha: false,
+    depth: false,
+    stencil: false,
+    powerPreference: "high-performance",
+  });
+  dotsRenderer = new THREE.WebGLRenderer({
+    canvas: dotsCanvas,
+    antialias: false,
+    alpha: true,
+    depth: false,
+    stencil: false,
+    premultipliedAlpha: true,
+    powerPreference: "high-performance",
+  });
+  if (!asciiRenderer.capabilities.isWebGL2 || !dotsRenderer.capabilities.isWebGL2) {
+    document.getElementById("nowebgl").hidden = false;
+    return false;
+  }
+  for (const r of [asciiRenderer, dotsRenderer]) {
+    r.outputColorSpace = THREE.LinearSRGBColorSpace;
+    r.toneMapping = THREE.NoToneMapping;
+    r.autoClear = false;
+  }
+  const gl = dotsRenderer.getContext();
+  const range = gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE);
+  maxPoint = range ? range[1] : 64;
+  camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+
+  fieldMat = raw(VERT_TRI, FRAG_FIELD, Object.assign({
+    uCell: { value: new THREE.Vector2(12, 20) },
+    uCss: { value: new THREE.Vector2(1, 1) },
+  }, cloneRingUniforms()), {});
+  glyphMat = raw(VERT_TRI, FRAG_GLYPH, {
+    uData: { value: null },
+    uAtlas: { value: null },
+    uCell: { value: new THREE.Vector2(12, 20) },
+    uGrid: { value: new THREE.Vector2(1, 1) },
+    uDpr: { value: 1 },
+    uGround: { value: new THREE.Vector3(7 / 255, 7 / 255, 10 / 255) },
+  }, {});
+  silMat = raw(VERT_QUAD, FRAG_SIL, {
+    uMaskA: { value: null },
+    uMaskB: { value: null },
+    uPhoto: { value: new THREE.Vector4() },
+    uRes: { value: new THREE.Vector2() },
+    uIntro: { value: 0 },
+    uMorph: { value: 0 },
+  }, overBlend());
+  glowMat = raw(VERT_QUAD, FRAG_GLOW, {
+    uToneA: { value: null },
+    uToneB: { value: null },
+    uMaskA: { value: null },
+    uMaskB: { value: null },
+    uPhoto: { value: new THREE.Vector4() },
+    uRes: { value: new THREE.Vector2() },
+    uIntro: { value: 0 },
+    uMorph: { value: 0 },
+  }, addBlend());
+  dotMat = raw(VERT_DOTS, FRAG_DOTS, Object.assign({
+    uRes: { value: new THREE.Vector2() },
+    uMorph: { value: 0 },
+    uTravel: { value: 0 },
+    uIntro: { value: 0 },
+    uCell: { value: 3 },
+    uMaxPoint: { value: maxPoint },
+  }, cloneRingUniforms()), addBlend());
+
+  const tri = new THREE.BufferGeometry();
+  tri.setAttribute("position", new THREE.BufferAttribute(new Float32Array([
+    -1, -1, 0, 3, -1, 0, -1, 3, 0,
+  ]), 3));
+  const quad = new THREE.BufferGeometry();
+  quad.setAttribute("position", new THREE.BufferAttribute(new Float32Array(18), 3));
+  quad.setAttribute("aUV", new THREE.BufferAttribute(new Float32Array([
+    0, 0, 1, 0, 0, 1,
+    1, 0, 1, 1, 0, 1,
+  ]), 2));
+  fieldScene = new THREE.Scene();
+  glyphScene = new THREE.Scene();
+  dotScene = new THREE.Scene();
+  fieldMesh = place(new THREE.Mesh(tri, fieldMat), fieldScene, 0);
+  glyphMesh = place(new THREE.Mesh(tri, glyphMat), glyphScene, 0);
+  silMesh = place(new THREE.Mesh(quad, silMat), dotScene, 0);
+  glowMesh = place(new THREE.Mesh(quad.clone(), glowMat), dotScene, 1);
+  return true;
+}
+function cloneRingUniforms() {
+  return {
+    uRings: { value: rings },
+    uTime: { value: 0 },
+    uMotion: { value: 1 },
+    uPhoto: { value: new THREE.Vector4(0, 0, 1, 1) },
+  };
+}
+
+reducedQuery.addEventListener("change", () => {
+  reduced = reducedQuery.matches;
+});
+
+window.addEventListener("pointerdown", (e) => {
+  if (e.pointerType !== "touch") return;
+  if (touchId == null) touchId = e.pointerId;
+  if (e.pointerId !== touchId) return;
+  pointer = { x: e.clientX, y: e.clientY };
+  inputFlag = true;
+}, { passive: true });
+window.addEventListener("pointermove", (e) => {
+  if (e.pointerType === "touch") {
+    if (e.pointerId !== touchId) return;
+  }
+  const next = { x: e.clientX, y: e.clientY };
+  if (!pointer || Math.hypot(next.x - pointer.x, next.y - pointer.y) > 0.4) inputFlag = true;
+  pointer = next;
+}, { passive: true });
+window.addEventListener("pointerup", (e) => {
+  if (e.pointerId === touchId) touchId = null;
+}, { passive: true });
+window.addEventListener("pointercancel", (e) => {
+  if (e.pointerId === touchId) touchId = null;
+}, { passive: true });
+swapBtn.addEventListener("click", (e) => {
+  const rect = swapBtn.getBoundingClientRect();
+  if (e.detail === 0) {
+    pendingSwap = { x: rect.left + rect.width * 0.5, y: rect.top + rect.height * 0.5 };
+  } else {
+    pendingSwap = { x: e.clientX, y: e.clientY };
+  }
+  inputFlag = true;
+});
+
+async function main() {
+  try {
+    await Promise.all([
+      document.fonts.load("400 13px 'Inter Tight'"),
+      document.fonts.load("800 100px 'Inter Tight'"),
+      document.fonts.load("500 32px 'JetBrains Mono'"),
+      document.fonts.ready,
+    ]);
+  } catch (err) { /* fonts still usable if a face was already cached */ }
+  wordPerPx = Math.max(0.5, probe.getBoundingClientRect().width / 100);
+
+  const aTone = await loadImage("assets/a-tone.jpg");
+  const aMask = await loadImage("assets/a-mask.png");
+  const bTone = await loadImage("assets/b-tone.jpg").catch(() => null);
+  const bMask = await loadImage("assets/b-mask.png").catch(() => null);
+  imgA = { tone: pixelsOf(aTone), mask: pixelsOf(aMask) };
+  imgB = {
+    tone: pixelsOf(bTone || aTone),
+    mask: pixelsOf(bMask || aMask),
+  };
+  if (!bootRenderers()) return;
+  toneTexA = makeTex(imgA.tone.canvas);
+  maskTexA = makeTex(imgA.mask.canvas);
+  toneTexB = bTone ? makeTex(imgB.tone.canvas) : toneTexA;
+  maskTexB = bMask ? makeTex(imgB.mask.canvas) : maskTexA;
+  rebuild();
+  document.body.classList.add("ready");
+  requestAnimationFrame(frame);
+}
+main();
+</script>
+</body>
+</html>
