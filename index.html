@@ -142,113 +142,398 @@ a {
 #tagline:hover { color: #FFF2DF; }
 #tagline:focus { outline: none; }
 #tagline:focus-visible { outline: 1px solid rgba(255,242,223,0.55); outline-offset: 4px; }
+#dots, #vig { transition: opacity 0.45s linear; }
+body.at-panel #dots,
+body.at-panel #vig,
+body.at-panel #ui {
+  opacity: 0;
+  pointer-events: none;
+}
 #panel {
   position: absolute;
   inset: 0;
   z-index: 20;
-  background: #07070A;
-  color: #FFF2DF;
+  background: transparent;
+  color: #f4f4f6;
   transform: translate3d(100%, 0, 0);
   transition: transform 0.85s cubic-bezier(0.22, 0.7, 0.1, 1);
   pointer-events: none;
-  overflow: hidden;
+  overflow: auto;
 }
 body.at-panel #panel {
   transform: translate3d(0, 0, 0);
   pointer-events: auto;
 }
-#panel-field {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image: radial-gradient(rgba(168, 85, 247, 0.55) 0.6px, transparent 0.7px);
-  background-size: 12px 20px;
-  -webkit-mask-image: radial-gradient(ellipse 72% 62% at 64% 40%, #000 18%, transparent 74%);
-  mask-image: radial-gradient(ellipse 72% 62% at 64% 40%, #000 18%, transparent 74%);
-}
-#panel-glow {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse 42% 56% at 66% 40%, rgba(255, 94, 122, 0.22), transparent 70%),
-    radial-gradient(ellipse 34% 48% at 78% 46%, rgba(34, 211, 238, 0.16), transparent 72%);
-}
-#back, #panel-index {
+#back {
   position: absolute;
   top: max(18px, env(safe-area-inset-top));
-  z-index: 2;
+  left: 10.4%;
+  z-index: 5;
   margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
   font-family: "JetBrains Mono", monospace;
   font-weight: 500;
   font-size: 13px;
   letter-spacing: 0.09em;
   line-height: 1;
-  color: #FFF2DF;
-}
-#back {
-  left: 10.4%;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  color: rgba(255,242,223,0.6);
+  color: rgba(255,242,223,0.72);
+  text-shadow: 0 0 1px #07070A, 0 0 6px #07070A, 0 1px 2px #07070A;
 }
 #back:hover { color: #FFF2DF; }
 #back:focus { outline: none; }
 #back:focus-visible { outline: 1px solid rgba(255,242,223,0.55); outline-offset: 4px; }
-#panel-index { right: 10.4%; }
-#panel-meta {
-  position: absolute;
-  left: 18px;
-  right: 18px;
-  z-index: 2;
+#plan-wrap {
+  box-sizing: border-box;
+  min-height: 100%;
   display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 12px;
-  bottom: calc(max(22px, env(safe-area-inset-bottom)) + 0.74 * clamp(64px, 15.2vw, 248px) + 14px);
+  justify-content: center;
+  padding: 64px 16px 28px;
+  perspective: 1600px;
 }
-#panel-line, #panel-note {
-  margin: 0;
-  white-space: nowrap;
-  text-shadow: 0 0 1px #07070A, 0 0 6px #07070A, 0 1px 2px #07070A;
+#plan {
+  width: min(400px, 100%);
+  margin-block: auto;
+  box-sizing: border-box;
+  padding: 26px 16px 16px;
+  border-radius: 28px;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.055), transparent 22%),
+    #16161a;
+  border: 1px solid rgba(255,255,255,0.07);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.1),
+    0 30px 50px -20px rgba(0,0,0,0.65);
+  transform: rotateX(var(--rx, 6deg)) rotateY(var(--ry, -8deg));
+  transform-style: preserve-3d;
+  transition: transform 0.18s ease-out;
+  position: relative;
 }
-#panel-line {
-  font-family: "Inter Tight", sans-serif;
-  font-weight: 400;
-  font-size: 13px;
-  line-height: 1;
-  color: rgba(255,242,223,0.6);
-}
-#panel-note {
-  font-family: "JetBrains Mono", monospace;
-  font-weight: 500;
-  font-size: 9px;
-  line-height: 1;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: rgba(255,242,223,0.6);
-}
-#panel-word {
+#plan::before {
+  content: "";
   position: absolute;
-  left: 0;
-  width: 100%;
-  bottom: max(22px, env(safe-area-inset-bottom));
-  margin: 0;
-  z-index: 2;
-  text-align: center;
-  font-family: "Inter Tight", sans-serif;
-  font-weight: 800;
-  font-size: clamp(64px, 15.2vw, 248px);
-  letter-spacing: -0.055em;
-  line-height: 0.74;
-  color: #FFF2DF;
-  white-space: nowrap;
+  left: 8%;
+  right: 8%;
+  bottom: -28px;
+  height: 36px;
+  background: radial-gradient(ellipse at center, rgba(0,0,0,0.55), transparent 72%);
+  transform: translate3d(calc(var(--ry-n, -0.45) * -16px), 0, -48px);
   pointer-events: none;
 }
+.plan-kicker {
+  margin: 0;
+  text-align: center;
+  color: #a1a1aa;
+  font-size: 14px;
+  font-weight: 400;
+}
+.plan-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 8px 0 2px;
+}
+#plan-name {
+  margin: 0;
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  color: #fff;
+}
+#plan-badge {
+  background: #31384c;
+  color: #e4e9f8;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  padding: 6px 10px 5px;
+  border-radius: 999px;
+}
+#plan-badge[hidden] { display: none; }
+.plan-stage {
+  position: relative;
+  height: 188px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  transform-style: preserve-3d;
+  --ring-x: 50%;
+}
+.plan-stage[data-tier="bronze"] { --ring-x: 22%; }
+.plan-stage[data-tier="gold"] { --ring-x: 78%; }
+.plan-halo {
+  position: absolute;
+  left: var(--ring-x);
+  top: 52%;
+  width: 240px;
+  height: 180px;
+  transform: translate(-50%, -50%) translateZ(2px);
+  background: radial-gradient(ellipse at center, rgba(88, 146, 255, 0.72), rgba(88, 146, 255, 0.16) 46%, transparent 70%);
+  pointer-events: none;
+  transition: left 0.45s cubic-bezier(0.22, 0.7, 0.1, 1);
+}
+.plan-rings {
+  position: absolute;
+  left: var(--ring-x);
+  top: 50%;
+  width: 168px;
+  height: 168px;
+  border-radius: 50%;
+  border: 2px solid rgba(156, 196, 255, 0.95);
+  box-shadow:
+    0 0 28px rgba(86, 146, 255, 0.85),
+    inset 0 0 18px rgba(86, 146, 255, 0.45);
+  transform: translate(-50%, -50%) translateZ(4px);
+  pointer-events: none;
+  transition: left 0.45s cubic-bezier(0.22, 0.7, 0.1, 1);
+}
+.plan-rings::after {
+  content: "";
+  position: absolute;
+  inset: 18px;
+  border-radius: inherit;
+  border: 2px solid rgba(150, 186, 255, 0.45);
+}
+.coin {
+  position: relative;
+  width: 86px;
+  height: 86px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transform-style: preserve-3d;
+  transform: translateZ(10px) rotateY(calc(-18deg + var(--ry-n, 0) * 8deg)) rotateX(calc(10deg + var(--rx-n, 0) * 6deg));
+  transition: transform 0.45s cubic-bezier(0.22, 0.7, 0.1, 1), width 0.45s cubic-bezier(0.22, 0.7, 0.1, 1), height 0.45s cubic-bezier(0.22, 0.7, 0.1, 1);
+}
+.coin.is-selected {
+  width: 118px;
+  height: 118px;
+  transform: translateZ(28px) rotateY(calc(-14deg + var(--ry-n, 0) * 8deg)) rotateX(calc(8deg + var(--rx-n, 0) * 6deg));
+}
+.coin:focus { outline: none; }
+.coin:focus-visible { outline: 1px solid rgba(255,242,223,0.55); outline-offset: 6px; }
+.coin > * { pointer-events: none; }
+.coin-shadow {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: -14px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0,0,0,0.55), transparent 72%);
+  transform: translateZ(-12px);
+}
+.coin-edge {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  transform: translate3d(5px, 8px, -10px);
+}
+.coin-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  transform: translateZ(8px);
+  box-shadow:
+    inset 0 0 0 5px rgba(255,255,255,0.22),
+    inset 0 0 0 7px rgba(0,0,0,0.22),
+    inset 0 -12px 16px rgba(0,0,0,0.28),
+    inset 0 10px 12px rgba(255,255,255,0.28);
+}
+.coin-face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle at calc(32% + var(--ry-n, 0) * 14%) calc(28% + var(--rx-n, 0) * 10%), rgba(255,255,255,0.75), transparent 34%);
+}
+.coin-face svg { width: 42%; height: 42%; position: relative; }
+.coin-bronze .coin-face {
+  background:
+    radial-gradient(circle at 30% 28%, #f6d0b4 0%, #e09a6c 18%, #b4633c 48%, #f0b48a 74%, #7c4124 100%);
+}
+.coin-bronze .coin-edge { background: linear-gradient(155deg, #6b3822, #e7b48e 42%, #4e2818); }
+.coin-bronze .coin-face svg { fill: #7a3c22; }
+.coin-silver .coin-face {
+  background:
+    radial-gradient(circle at 30% 28%, #ffffff 0%, #e7edf4 16%, #b4becc 46%, #f7f9fc 74%, #8b95a4 100%);
+}
+.coin-silver .coin-edge { background: linear-gradient(155deg, #7d8794, #f4f7fb 42%, #555e6b); }
+.coin-silver .coin-face svg { fill: #8d96a6; }
+.coin-gold .coin-face {
+  background:
+    radial-gradient(circle at 30% 28%, #fff4c4 0%, #f2c85a 18%, #d1971c 48%, #ffe49a 74%, #a56f0d 100%);
+}
+.coin-gold .coin-edge { background: linear-gradient(155deg, #8d6410, #ffe7a4 42%, #6d4c0c); }
+.coin-gold .coin-face svg { fill: #a67c12; }
+.plan-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 0;
+  margin: 0 2px 14px;
+  padding: 4px;
+  border-radius: 999px;
+  background: #2a2a30;
+  box-shadow: inset 0 1px 2px rgba(0,0,0,0.35);
+}
+.plan-switch button {
+  height: 36px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #b5b5be;
+  font: 500 14px "Inter Tight", sans-serif;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.plan-switch button::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #888;
+}
+.plan-switch button[data-plan="bronze"]::before { background: #c4845a; }
+.plan-switch button[data-plan="silver"]::before { background: #d7deea; }
+.plan-switch button[data-plan="gold"]::before { background: #e2b340; }
+.plan-switch button.is-on {
+  background: #101013;
+  color: #fff;
+  box-shadow: 0 8px 16px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.06);
+}
+.plan-switch button[data-plan="silver"].is-on::before {
+  box-shadow: 0 0 8px #9eb6ff;
+}
+.plan-switch button:focus { outline: none; }
+.plan-switch button:focus-visible { outline: 1px solid rgba(255,242,223,0.55); outline-offset: 2px; }
+.plan-body {
+  background: #101014;
+  border-radius: 18px;
+  padding: 16px 16px 14px;
+  border: 1px solid rgba(255,255,255,0.045);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+}
+.plan-price-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.plan-price {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  color: #9a9aa3;
+  font-size: 14px;
+}
+#plan-amount {
+  color: #fff;
+  font-size: 42px;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 0.9;
+}
+.plan-yearly {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #8eacff;
+  font-size: 13px;
+  cursor: pointer;
+}
+.plan-yearly input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.plan-toggle {
+  width: 38px;
+  height: 22px;
+  border-radius: 999px;
+  background: #3a3a42;
+  position: relative;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.45);
+  transition: background 0.2s linear;
+}
+.plan-toggle::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.35);
+  transition: transform 0.2s ease;
+}
+.plan-yearly input:checked + .plan-toggle { background: #3d5afe; }
+.plan-yearly input:checked + .plan-toggle::after { transform: translateX(16px); }
+.plan-yearly input:focus-visible + .plan-toggle { outline: 1px solid rgba(255,242,223,0.55); outline-offset: 3px; }
+#plan-blurb {
+  margin: 10px 0 0;
+  color: #9b9ba4;
+  font-size: 13.5px;
+  line-height: 1.35;
+}
+#plan-features {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+#plan-features li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #dedee6;
+  font-size: 14px;
+  line-height: 1.2;
+}
+#plan-features svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: #7ea2ff;
+}
+#plan-cta {
+  width: 100%;
+  margin-top: 14px;
+  height: 52px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fff, #f2f2f4);
+  color: #17171b;
+  font: 600 16px "Inter Tight", sans-serif;
+  cursor: pointer;
+  box-shadow: 0 12px 24px rgba(0,0,0,0.28), inset 0 1px 0 #fff;
+}
+#plan-cta:hover { background: #f3f3f5; }
+#plan-cta:focus { outline: none; }
+#plan-cta:focus-visible { outline: 2px solid #8eacff; outline-offset: 3px; }
+@media (max-width: 699px) {
+  .plan-stage { height: 164px; gap: 10px; }
+  .coin { width: 72px; height: 72px; }
+  .coin.is-selected { width: 100px; height: 100px; }
+  #plan-name { font-size: 30px; }
+  #plan-amount { font-size: 36px; }
+}
 @media (prefers-reduced-motion: reduce) {
-  #panel { transition: none; }
+  #panel, #plan, .coin, .plan-rings, .plan-halo, .plan-toggle, .plan-toggle::after { transition: none; }
 }
 #foot {
   margin: 0;
@@ -296,16 +581,6 @@ body.at-panel #panel {
     letter-spacing: 0;
     margin-left: auto;
   }
-  #panel-meta {
-    left: 12px;
-    right: 12px;
-    flex-wrap: wrap;
-    row-gap: 6px;
-  }
-  #panel-note {
-    letter-spacing: 0;
-    margin-left: auto;
-  }
 }
 </style>
 </head>
@@ -324,15 +599,52 @@ body.at-panel #panel {
   <h1 id="word">SP33D.</h1>
 </div>
 <section id="panel" inert aria-hidden="true">
-  <div id="panel-field" aria-hidden="true"></div>
-  <div id="panel-glow" aria-hidden="true"></div>
   <button id="back" type="button">back</button>
-  <p id="panel-index">02</p>
-  <div id="panel-meta">
-    <p id="panel-line">Buy Free Fire panels ?</p>
-    <p id="panel-note">W5P3D / Free Fire</p>
+  <div id="plan-wrap">
+    <article id="plan">
+      <p class="plan-kicker">Choose your plan</p>
+      <div class="plan-title">
+        <h2 id="plan-name">SILVER</h2>
+        <span id="plan-badge">Most popular</span>
+      </div>
+      <div class="plan-stage" data-tier="silver">
+        <div class="plan-halo" aria-hidden="true"></div>
+        <div class="plan-rings" aria-hidden="true"></div>
+        <button class="coin coin-bronze" type="button" data-plan="bronze" aria-label="Bronze">
+          <span class="coin-shadow"></span>
+          <span class="coin-edge"></span>
+          <span class="coin-face"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4c2.4 13 10 20.4 23 23-13 2.6-20.6 10-23 23-2.4-13-10-20.4-23-23 13-2.6 20.6-10 23-23z"/></svg></span>
+        </button>
+        <button class="coin coin-silver is-selected" type="button" data-plan="silver" aria-label="Silver" aria-pressed="true">
+          <span class="coin-shadow"></span>
+          <span class="coin-edge"></span>
+          <span class="coin-face"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4c2.4 13 10 20.4 23 23-13 2.6-20.6 10-23 23-2.4-13-10-20.4-23-23 13-2.6 20.6-10 23-23z"/></svg></span>
+        </button>
+        <button class="coin coin-gold" type="button" data-plan="gold" aria-label="Gold">
+          <span class="coin-shadow"></span>
+          <span class="coin-edge"></span>
+          <span class="coin-face"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4c2.4 13 10 20.4 23 23-13 2.6-20.6 10-23 23-2.4-13-10-20.4-23-23 13-2.6 20.6-10 23-23z"/></svg></span>
+        </button>
+      </div>
+      <div class="plan-switch" role="tablist" aria-label="Plans">
+        <button type="button" role="tab" data-plan="bronze" aria-selected="false">Bronze</button>
+        <button type="button" role="tab" data-plan="silver" class="is-on" aria-selected="true">Silver</button>
+        <button type="button" role="tab" data-plan="gold" aria-selected="false">Gold</button>
+      </div>
+      <div class="plan-body">
+        <div class="plan-price-row">
+          <p class="plan-price"><span id="plan-amount">$19</span><span>/ month</span></p>
+          <label class="plan-yearly">Yearly −20%
+            <input id="plan-year" type="checkbox">
+            <span class="plan-toggle"></span>
+          </label>
+        </div>
+        <p id="plan-blurb">For growing teams that ship every week.</p>
+        <ul id="plan-features"></ul>
+      </div>
+      <button id="plan-cta" type="button">Get Silver</button>
+    </article>
   </div>
-  <h2 id="panel-word">PANELS.</h2>
 </section>
 <span id="probe">SP33D.</span>
 <p id="nowebgl" hidden>This page needs WebGL2.</p>
@@ -1407,6 +1719,112 @@ swapBtn.addEventListener("click", (e) => {
 const tagline = document.getElementById("tagline");
 const panel = document.getElementById("panel");
 const back = document.getElementById("back");
+const plan = document.getElementById("plan");
+const planStage = plan.querySelector(".plan-stage");
+const planName = document.getElementById("plan-name");
+const planBadge = document.getElementById("plan-badge");
+const planAmount = document.getElementById("plan-amount");
+const planBlurb = document.getElementById("plan-blurb");
+const planFeatures = document.getElementById("plan-features");
+const planCta = document.getElementById("plan-cta");
+const planYear = document.getElementById("plan-year");
+const ICONS = {
+  people: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm7.2-.4a2.4 2.4 0 1 0 0-4.8 2.4 2.4 0 0 0 0 4.8zM3.8 18.4C3.8 16 6 14.2 9 14.2s5.2 1.8 5.2 4.2V19H3.8v-.6zm8.3-.5c.1-1.7 1.1-3.2 2.6-3.9.3 0 .6-.1.9-.1 2 0 3.6 1.4 3.6 3.3V19h-7.1v-1.1z"/></svg>',
+  stack: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M5 7.5h14M5 12h14M5 16.5h14"/></svg>',
+  bolt: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13 2 4.2 13.2h6.2L9.2 22 19 9.6h-6.3L13 2z"/></svg>',
+  chart: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 16.5 9 11l3.2 3.2L20 6.5M4 19.5h16"/></svg>',
+};
+const PLANS = {
+  bronze: {
+    name: "BRONZE",
+    price: 9,
+    popular: false,
+    blurb: "For a first panel and a smaller crew.",
+    cta: "Get Bronze",
+    features: [
+      ["people", "3 workspaces"],
+      ["stack", "20 GB storage"],
+      ["bolt", "Email support"],
+      ["chart", "Basic analytics"],
+    ],
+  },
+  silver: {
+    name: "SILVER",
+    price: 19,
+    popular: true,
+    blurb: "For growing teams that ship every week.",
+    cta: "Get Silver",
+    features: [
+      ["people", "10 workspaces"],
+      ["stack", "100 GB storage"],
+      ["bolt", "Priority support"],
+      ["chart", "Advanced analytics"],
+    ],
+  },
+  gold: {
+    name: "GOLD",
+    price: 39,
+    popular: false,
+    blurb: "For studios running panels at full scale.",
+    cta: "Get Gold",
+    features: [
+      ["people", "Unlimited workspaces"],
+      ["stack", "1 TB storage"],
+      ["bolt", "Dedicated support"],
+      ["chart", "Custom analytics"],
+    ],
+  },
+};
+let currentPlan = "silver";
+function renderPlan() {
+  const data = PLANS[currentPlan];
+  const price = planYear.checked ? Math.round(data.price * 0.8) : data.price;
+  planName.textContent = data.name;
+  planBadge.hidden = !data.popular;
+  planAmount.textContent = "$" + price;
+  planBlurb.textContent = data.blurb;
+  planCta.textContent = data.cta;
+  planStage.dataset.tier = currentPlan;
+  planFeatures.innerHTML = data.features.map((row) => "<li>" + ICONS[row[0]] + "<span>" + row[1] + "</span></li>").join("");
+  for (const el of plan.querySelectorAll("[data-plan]")) {
+    const on = el.dataset.plan === currentPlan;
+    el.classList.toggle("is-selected", on && el.classList.contains("coin"));
+    el.classList.toggle("is-on", on && el.getAttribute("role") === "tab");
+    if (el.getAttribute("role") === "tab") el.setAttribute("aria-selected", on ? "true" : "false");
+    if (el.classList.contains("coin")) el.setAttribute("aria-pressed", on ? "true" : "false");
+  }
+}
+function choosePlan(name) {
+  if (!PLANS[name]) return;
+  currentPlan = name;
+  renderPlan();
+}
+plan.addEventListener("click", (e) => {
+  const hit = e.target.closest("[data-plan]");
+  if (hit) choosePlan(hit.dataset.plan);
+});
+planYear.addEventListener("change", renderPlan);
+function restPlan() {
+  plan.style.setProperty("--rx", "6deg");
+  plan.style.setProperty("--ry", "-8deg");
+  plan.style.setProperty("--rx-n", "0.35");
+  plan.style.setProperty("--ry-n", "-0.45");
+}
+restPlan();
+renderPlan();
+panel.addEventListener("pointermove", (e) => {
+  if (reduced) return;
+  const r = plan.getBoundingClientRect();
+  const ny = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
+  const nx = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
+  const clampedY = Math.max(-1, Math.min(1, ny));
+  const clampedX = Math.max(-1, Math.min(1, nx));
+  plan.style.setProperty("--ry", (clampedY * 9).toFixed(2) + "deg");
+  plan.style.setProperty("--rx", (-clampedX * 7).toFixed(2) + "deg");
+  plan.style.setProperty("--ry-n", clampedY.toFixed(3));
+  plan.style.setProperty("--rx-n", (-clampedX).toFixed(3));
+});
+panel.addEventListener("pointerleave", () => { if (!reduced) restPlan(); });
 function showPanel() {
   document.body.classList.add("at-panel");
   panel.inert = false;
@@ -1417,6 +1835,7 @@ function hidePanel() {
   document.body.classList.remove("at-panel");
   panel.inert = true;
   panel.setAttribute("aria-hidden", "true");
+  restPlan();
   tagline.focus();
 }
 tagline.addEventListener("click", showPanel);
