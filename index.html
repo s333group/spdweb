@@ -45,13 +45,6 @@ canvas {
   top: 0;
   display: block;
 }
-#room {
-  position: absolute;
-  left: 0;
-  top: 0;
-  pointer-events: none;
-  overflow: hidden;
-}
 #dots { pointer-events: none; }
 #vig {
   position: absolute;
@@ -85,7 +78,11 @@ a {
   color: #FFF2DF;
   text-shadow: 0 0 1px #07070A, 0 0 6px #07070A, 0 1px 2px #07070A;
 }
-#ig { left: 10.4%; }
+#ig {
+  left: 10.4%;
+  font-size: 20px;
+  cursor: pointer;
+}
 #en { right: 10.4%; }
 #swap {
   position: absolute;
@@ -149,23 +146,6 @@ a {
   white-space: nowrap;
   text-shadow: 0 0 1px #07070A, 0 0 6px #07070A, 0 1px 2px #07070A;
 }
-#chip {
-  position: absolute;
-  left: 0;
-  top: 0;
-  z-index: 8;
-  font-family: "JetBrains Mono", monospace;
-  font-weight: 500;
-  font-size: 8px;
-  letter-spacing: 0.08em;
-  line-height: 1;
-  text-transform: uppercase;
-  color: #FFF2DF;
-  background: #201F1E;
-  padding: 3px 5px 2px;
-  pointer-events: none;
-  white-space: nowrap;
-}
 #probe {
   position: absolute;
   left: 0;
@@ -204,13 +184,10 @@ a {
 </head>
 <body>
 <canvas id="ascii"></canvas>
-<svg id="room" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-  <path id="roomPath" fill="none" stroke="rgba(221,246,255,0.18)" stroke-width="1" stroke-linecap="square" vector-effect="non-scaling-stroke"></path>
-</svg>
 <canvas id="dots"></canvas>
 <div id="vig"></div>
 <div id="ui">
-  <a id="ig" class="tiny" href="#">@sp33d</a>
+  <a id="ig" class="tiny" href="https://www.instagram.com/frr.youh?evlk=MXAwYjNnYjA4amhqNA%3D%3D&amp;utm_source=qr" target="_blank" rel="noopener noreferrer">@w5p3d</a>
   <a id="en" class="tiny" href="#">EN</a>
   <button id="swap" type="button" aria-label="Swap portrait"></button>
   <div id="meta">
@@ -218,7 +195,6 @@ a {
     <p id="foot">SP33D / Component 08 / Interactive character sphere</p>
   </div>
   <h1 id="word">SP33D.</h1>
-  <div id="chip">SP33D Studio</div>
 </div>
 <span id="probe">SP33D.</span>
 <p id="nowebgl" hidden>This page needs WebGL2.</p>
@@ -570,12 +546,9 @@ let ringCursor = 0;
 
 const asciiCanvas = document.getElementById("ascii");
 const dotsCanvas = document.getElementById("dots");
-const svg = document.getElementById("room");
-const roomPath = document.getElementById("roomPath");
 const vig = document.getElementById("vig");
 const word = document.getElementById("word");
 const meta = document.getElementById("meta");
-const chip = document.getElementById("chip");
 const swapBtn = document.getElementById("swap");
 const probe = document.getElementById("probe");
 
@@ -637,8 +610,6 @@ const ghost = {
   y: 0,
   firstGlide: true,
 };
-let rotX = 0;
-let rotY = 0;
 
 function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 function smoother(e0, e1, x) {
@@ -787,10 +758,6 @@ function layoutPhoto() {
   word.style.top = (H - pad - line) + "px";
   meta.style.top = "auto";
   meta.style.bottom = (pad + line + 10) + "px";
-  svg.setAttribute("width", String(W));
-  svg.setAttribute("height", String(H));
-  svg.setAttribute("viewBox", "0 0 " + W + " " + H);
-  svg.setAttribute("preserveAspectRatio", "none");
 }
 function collect(tone, mask, cell, dpr) {
   const rows = new Map();
@@ -1084,95 +1051,12 @@ function considerEmit(x, y, time) {
   }
   samplePrev = { x, y, time };
 }
-function projectRoom(px, py, dt) {
-  const W = photo.W;
-  const H = photo.H;
-  const phone = photo.phone;
-  let x0, x1, y0, y1, eyeX, eyeY, focal, back;
-  const pcx = photo.left + photo.width * 0.5;
-  if (!phone) {
-    x0 = 0.17 * W;
-    x1 = 0.985 * W;
-    y0 = 0.285 * H;
-    y1 = 1.3 * H;
-    eyeX = pcx;
-    eyeY = 0.79 * H;
-    focal = 1.35 * H;
-    back = 0.66;
-  } else {
-    x0 = 0.045 * W;
-    x1 = 0.955 * W;
-    y0 = 0.03 * photo.height;
-    y1 = 1.3 * H;
-    eyeX = pcx;
-    eyeY = 0.9 * H;
-    focal = H;
-    back = 0.72;
-  }
-  let targetX = 0;
-  let targetY = 0;
-  if (!reduced && px != null) {
-    targetX = -clamp(2 * py / H - 1, -1, 1) * 0.15;
-    targetY = clamp((px - eyeX) / (0.5 * W), -1, 1) * 0.3;
-  }
-  if (reduced) {
-    rotX = 0;
-    rotY = 0;
-  } else {
-    const k = 1 - Math.exp(-2.6 * Math.max(0, dt));
-    rotX += (targetX - rotX) * k;
-    rotY += (targetY - rotY) * k;
-  }
-  const depth = focal * (1 / back - 1);
-  const raw = [
-    [x0, y0, 0], [x1, y0, 0], [x1, y1, 0], [x0, y1, 0],
-    [x0, y0, depth], [x1, y0, depth], [x1, y1, depth], [x0, y1, depth],
-  ];
-  const center = [0, 0, 0];
-  for (const p of raw) {
-    center[0] += p[0];
-    center[1] += p[1];
-    center[2] += p[2];
-  }
-  center[0] /= 8;
-  center[1] /= 8;
-  center[2] /= 8;
-  const cx = Math.cos(rotX);
-  const sx = Math.sin(rotX);
-  const cy = Math.cos(rotY);
-  const sy = Math.sin(rotY);
-  const pts = raw.map((p) => {
-    let x = p[0] - center[0];
-    let y = p[1] - center[1];
-    let z = p[2] - center[2];
-    const y1p = y * cx - z * sx;
-    const z1p = z * cx + y * sx;
-    const x2 = x * cy + z1p * sy;
-    const z2 = z1p * cy - x * sy;
-    x = x2 + center[0];
-    y = y1p + center[1];
-    z = Math.max(-focal * 0.65, z2 + center[2]);
-    const k = focal / (focal + z);
-    return [eyeX + (x - eyeX) * k, eyeY + (y - eyeY) * k];
-  });
-  const edges = [[0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7], [7, 4], [0, 4], [1, 5], [2, 6], [3, 7]];
-  let d = "";
-  for (const [a, b] of edges) {
-    d += "M" + pts[a][0].toFixed(2) + " " + pts[a][1].toFixed(2) + "L" + pts[b][0].toFixed(2) + " " + pts[b][1].toFixed(2);
-  }
-  roomPath.setAttribute("d", d);
-  const chipX = Math.max(8, Math.min(W - 8, pts[0][0] + 8));
-  const chipY = Math.max(8, Math.min(H - 8, pts[0][1] + 8));
-  chip.style.transform = "translate(" + chipX.toFixed(2) + "px," + chipY.toFixed(2) + "px)";
-}
 function frame(stamp) {
   if (!clockReady) {
     clockReady = true;
     t0 = stamp;
   }
   const time = (stamp - t0) / 1000;
-  const dt = frame.prev == null ? 1 / 60 : Math.max(0, time - frame.prev);
-  frame.prev = time;
 
   if (builtKey && sizeKey() !== builtKey) rebuild();
 
@@ -1245,7 +1129,6 @@ function frame(stamp) {
   dotsRenderer.clear();
   dotsRenderer.render(dotScene, camera);
 
-  projectRoom(active ? active.x : null, active ? active.y : null, dt);
   requestAnimationFrame(frame);
 }
 
